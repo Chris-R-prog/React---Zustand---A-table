@@ -1,32 +1,53 @@
-# React + TypeScript + Vite
+# À table !
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Application React et TypeScript de recherche, de planification de recettes et de gestion d’une liste de courses.
 
-Currently, two official plugins are available:
+## Démarrer l’application
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Tests Vitest
+
+Exécuter tous les tests unitaires et d’intégration une fois :
+
+```bash
+npm run test
+```
+
+Relancer automatiquement les tests pendant le développement :
+
+```bash
+npm run test:watch
+```
+
+Les tests Vitest sont rangés dans `src/test/`.
+
+## Tests Cypress
+
+Exécuter les parcours utilisateur en mode headless :
+
+```bash
+npm run test:e2e
+```
+
+Ouvrir l’interface graphique de Cypress :
+
+```bash
+npm run test:e2e:open
+```
+
+Le lanceur Cypress démarre et arrête automatiquement le serveur Vite. Les scénarios se trouvent dans `cypress/e2e/`.
+
+## Autres commandes utiles
+
+```bash
+npm run build
+npm run lint
+```
+
+## Remerciements
+
+Les recettes, images et données culinaires utilisées par l’application sont fournies par [TheMealDB](https://www.themealdb.com/).

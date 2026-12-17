@@ -1,0 +1,62 @@
+name: CI À table
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Tests et build Docker
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Lancer Vitest dans Docker
+        run: docker compose run --build --rm tests
+
+      - name: Construire l'image du site
+        run: docker compose build app
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer Cypress
+        env:
+          VITE_MEALDB_API_URL: https://www.themealdb.com/api/json/v1/1
+        run: npm run test:e2e
+
+  ouvrir-pr:
+    name: ouvrir la PR vers main
+    needs: validation
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Créer la PR si elle est absente
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq .object.sha)
+          open_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --head develop --state open --json number --jq length)
+
+          if [ "$current_sha" = "$GITHUB_SHA" ] && [ "$open_pr" = "0" ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" \
+              --base main --head develop \
+              --title "Intégrer develop dans main" \
+              --body "Les tests et le build Docker sont passés."
+          fi

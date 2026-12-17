@@ -154,9 +154,35 @@ a {
   opacity: 0.8;
 }
 
+.footer-meta {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+}
+
+.footer-api-credit {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.footer-api-credit a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-api-credit a:hover {
+  text-decoration-thickness: 2px;
+}
+
 @media (max-width: 700px) {
   .footer-content {
     flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-meta {
     text-align: center;
   }
 }

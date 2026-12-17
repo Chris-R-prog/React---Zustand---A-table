@@ -9,9 +9,22 @@ export default function Footer() {
           <p>Le plaisir de cuisiner, chaque jour.</p>
         </div>
 
-        <p className="footer-copyright">
-          &copy; {currentYear} À table !
-        </p>
+        <div className="footer-meta">
+          <p className="footer-copyright">
+            &copy; {currentYear} À table !
+          </p>
+          <p className="footer-api-credit">
+            Recettes et données fournies par{" "}
+            <a
+              href="https://www.themealdb.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              TheMealDB
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </footer>
   );
