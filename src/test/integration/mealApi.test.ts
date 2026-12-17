@@ -1,32 +1,42 @@
-import { test, expect, beforeAll, afterEach, afterAll } from "vitest";
-
+import { HttpResponse, http } from "msw";
+import { describe, expect, test } from "vitest";
 import { server } from "../mocks/server";
-
 import { getMealsByCategory, searchMeals } from "../../services/mealApi";
 
-// Démarrer MSW avant les tests
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+describe("mealApi", () => {
+  test("récupère les recettes de la catégorie demandée", async () => {
+    const meals = await getMealsByCategory("Pasta");
 
-// Réinitialiser les handlers après chaque test
-afterEach(() => server.resetHandlers());
+    expect(meals).toHaveLength(2);
+    expect(meals.map((meal) => meal.strMeal)).toEqual([
+      "Spaghetti",
+      "Lasagnes",
+    ]);
+  });
 
-// Arrêter MSW après les tests
-afterAll(() => server.close());
+  test("retourne un tableau vide lorsque l'API renvoie meals à null", async () => {
+    const meals = await searchMeals("recette-introuvable");
 
-//TEST 1
-test("récupère deux recettes de pâtes", async () => {
-  const meals = await getMealsByCategory("Pasta");
+    expect(meals).toEqual([]);
+  });
 
-  console.log("Recettes reçues :", meals);
-  console.log("Nombre de recettes :", meals.length);
+  test("retourne le résultat d'une recherche", async () => {
+    const meals = await searchMeals("chicken");
 
-  expect(meals).toHaveLength(2);
-  expect(meals[0].strMeal).toBe("Spaghetti");
-});
+    expect(meals).toEqual([
+      expect.objectContaining({ idMeal: "3", strMeal: "Poulet rôti" }),
+    ]);
+  });
 
-// TEST 2
-test("retourne un tableau vide si aucune recette n'est trouvée", async () => {
-  const meals = await searchMeals("recette-introuvable");
+  test("signale une erreur lorsque l'API répond en échec", async () => {
+    server.use(
+      http.get("*/search.php", () =>
+        HttpResponse.json({ message: "Erreur" }, { status: 503 }),
+      ),
+    );
 
-  expect(meals).toEqual([]);
+    await expect(searchMeals("chicken")).rejects.toThrow(
+      "Impossible de récupérer les recettes",
+    );
+  });
 });

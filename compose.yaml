@@ -1,0 +1,14 @@
+services:
+  app:
+    #On utilise le dockerfile qui est dans le même dossier
+    build: .
+    image: a-table:local
+    ports:
+      - "127.0.0.1:8081:80"
+
+  tests:
+    build:
+      context: .
+      target: build
+    command: ["npm", "test"]
+    profiles: [test]

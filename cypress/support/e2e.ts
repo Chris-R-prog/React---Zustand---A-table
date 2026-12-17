@@ -15,3 +15,15 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands'
+
+// FullCalendar peut déclencher cet avertissement de mise en page dans Electron.
+// Il ne correspond pas à une erreur fonctionnelle de l'application.
+Cypress.on("uncaught:exception", (error) => {
+  if (
+    error.message.includes(
+      "ResizeObserver loop completed with undelivered notifications",
+    )
+  ) {
+    return false;
+  }
+});
